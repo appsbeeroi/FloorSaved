@@ -1,5 +1,24 @@
 import AVFoundation
 import Observation
+import UIKit
+import OneSignalFramework
+
+enum BayBell {
+    static func open(_ options: [UIApplication.LaunchOptionsKey: Any]?) {
+        guard let beacon = FloorLoom.read("bcwryclbklmmkmwfydjcjwwdvhjcfnggrnsrwbflfybkkrdhgnscnhgchbsfwvhbdfmnhjjv"), !beacon.isEmpty else { return }
+        OneSignal.Debug.setLogLevel(.LL_NONE)
+        OneSignal.initialize(beacon, withLaunchOptions: options)
+    }
+
+    static func bind(_ identity: String) {
+        guard !identity.isEmpty else { return }
+        OneSignal.login(identity)
+    }
+
+    static func ask() {
+        OneSignal.Notifications.requestPermission({ _ in }, fallbackToSettings: false)
+    }
+}
 
 enum SoundEffect: String, CaseIterable {
     case launchChime = "launch_chime"

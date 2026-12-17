@@ -1,4 +1,35 @@
 import SwiftUI
+import UIKit
+import AppTrackingTransparency
+import AdSupport
+
+enum BayConsent {
+    static func mark() async -> String? {
+        await waitForActiveScene()
+        var attempt = 0
+        while attempt < 3 {
+            attempt += 1
+            let status = await ATTrackingManager.requestTrackingAuthorization()
+            if status == .notDetermined {
+                try? await Task.sleep(for: .milliseconds(400))
+                continue
+            }
+            guard status == .authorized else { return nil }
+            let value = ASIdentifierManager.shared().advertisingIdentifier.uuidString
+            if value == "00000000-0000-0000-0000-000000000000" { return nil }
+            return value
+        }
+        return nil
+    }
+
+    private static func waitForActiveScene() async {
+        for _ in 0..<80 {
+            let active = UIApplication.shared.connectedScenes.contains { $0.activationState == .foregroundActive }
+            if active { return }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+    }
+}
 
 struct LinkedLevel: Identifiable {
     let link: FloorLink

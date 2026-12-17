@@ -1,6 +1,25 @@
 import Foundation
 import Observation
 
+enum BayKeep {
+    private static var notch: String {
+        FloorLoom.read("vcmlvwcsnldmksldyhyglkvfbnhsmmygswdyvfdj") ?? "floorsaved.bay.notch"
+    }
+
+    static var kept: URL? {
+        guard let value = UserDefaults.standard.string(forKey: notch), !value.isEmpty else { return nil }
+        return URL(string: value)
+    }
+
+    static func keep(_ page: URL) {
+        UserDefaults.standard.set(page.absoluteString, forKey: notch)
+    }
+
+    static func release() {
+        UserDefaults.standard.removeObject(forKey: notch)
+    }
+}
+
 struct FloorMixUp: Identifiable, Hashable {
     let floor: GarageFloor
     let mixUps: Int

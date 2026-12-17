@@ -17,5 +17,25 @@
 		<key>UIColorName</key>
 		<string>Backdrop</string>
 	</dict>
+	<key>BayTagline</key>
+	<string>$(BAY_TAGLINE)</string>
+	<key>SeasonStallGoal</key>
+	<string>$(SEASON_STALL_GOAL)</string>
+	<key>SlipPreviewDepth</key>
+	<string>$(SLIP_PREVIEW_DEPTH)</string>
+	<key>StallMark</key>
+	<string>$(STALL_MARK)</string>
+	<key>GarageFooter</key>
+	<string>$(GARAGE_FOOTER)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>fetch</string>
+	</array>
 </dict>
 </plist>

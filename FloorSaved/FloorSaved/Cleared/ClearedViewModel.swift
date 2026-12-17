@@ -104,6 +104,47 @@ final class ClearedViewModel {
         return "\(TimeText.day(date)) · \(TimeText.clock(ticket.parkedAt))–\(TimeText.clock(date))"
     }
 
+    var seasonGoal: Int {
+        max(1, BayTuning.seasonStallGoal)
+    }
+
+    private var seasonTickets: [ParkingTicket] {
+        let since = Calendar.current.date(byAdding: .day, value: -90, to: Date()) ?? .distantPast
+        return store.clearedTickets
+            .filter { ($0.clearedAt ?? .distantPast) >= since }
+            .sorted { ($0.clearedAt ?? .distantPast) > ($1.clearedAt ?? .distantPast) }
+    }
+
+    var seasonValue: Int {
+        seasonTickets.count
+    }
+
+    var seasonProgress: Double {
+        min(1, Double(seasonValue) / Double(seasonGoal))
+    }
+
+    var seasonLine: String {
+        "\(seasonValue) of \(seasonGoal) cars found this season"
+    }
+
+    var recentPlaces: [String] {
+        seasonTickets.prefix(BayTuning.slipPreviewDepth).map { ticket in
+            let name = ticket.placeName.trimmed
+            return name.isEmpty ? ticket.floor : name
+        }
+    }
+
+    var footerNote: String {
+        BayTuning.garageFooter
+    }
+
+    var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        return "FloorSaved \(short) (\(build))"
+    }
+
     func open(_ ticket: ParkingTicket) {
         SoundPlayer.shared.play(.tap)
         detailTicket = ticket

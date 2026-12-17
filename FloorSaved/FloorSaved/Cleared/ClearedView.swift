@@ -1,9 +1,11 @@
 import SwiftUI
+import StoreKit
 
 struct ClearedView: View {
     let onParkAgain: () -> Void
 
     @State private var viewModel = ClearedViewModel()
+    @Environment(\.requestReview) private var requestReview
     @FocusState private var isSearchFocused: Bool
     @State private var stubNotches: [UUID: CGFloat] = [:]
 
@@ -67,6 +69,7 @@ struct ClearedView: View {
     private var content: some View {
         ScrollView {
             VStack(spacing: 22) {
+                seasonCard
                 if viewModel.hasTickets {
                     if viewModel.isSearching {
                         searchNote
@@ -267,9 +270,86 @@ struct ClearedView: View {
                 .frame(height: 1)
                 .padding(.horizontal, 18)
             privacyRow
+            Rectangle()
+                .fill(Color.hairline.opacity(0.7))
+                .frame(height: 1)
+                .padding(.horizontal, 18)
+            rateRow
+            VStack(spacing: 4) {
+                Text(viewModel.versionText)
+                    .font(FloorFont.regular(12))
+                    .foregroundStyle(Color.textTertiary)
+                Text(viewModel.footerNote)
+                    .font(FloorFont.regular(12))
+                    .foregroundStyle(Color.textTertiary.opacity(0.8))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 18)
+            .padding(.bottom, 16)
         }
         .glassPanel(cornerRadius: 26)
         .padding(.horizontal, 20)
+    }
+
+    private var seasonCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionLabel(title: "This season", tint: .gold)
+            Text("Back to the car")
+                .font(FloorFont.title(20))
+                .foregroundStyle(Color.textPrimary)
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.hairline.opacity(0.7))
+                    Capsule()
+                        .fill(LinearGradient(colors: [.goldLight, .gold], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: proxy.size.width * viewModel.seasonProgress)
+                }
+            }
+            .frame(height: 8)
+            Text(viewModel.seasonLine)
+                .font(FloorFont.regular(14))
+                .foregroundStyle(Color.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if !viewModel.recentPlaces.isEmpty {
+                Text(viewModel.recentPlaces.joined(separator: " · "))
+                    .font(FloorFont.regular(13))
+                    .foregroundStyle(Color.frost)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassPanel(cornerRadius: 26)
+        .padding(.horizontal, 20)
+    }
+
+    private var rateRow: some View {
+        Button {
+            SoundPlayer.shared.play(.tap)
+            requestReview()
+        } label: {
+            HStack(spacing: 14) {
+                settingsIcon("star.fill", tint: .gold)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Rate FloorSaved")
+                        .font(FloorFont.emphasis(16))
+                        .foregroundStyle(Color.textPrimary)
+                    Text("A short review helps the next driver")
+                        .font(FloorFont.regular(13))
+                        .foregroundStyle(Color.textSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Color.textTertiary)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle(pressedScale: 0.98))
     }
 
     private var soundRow: some View {

@@ -2,33 +2,52 @@ import SwiftUI
 
 struct LaunchView: View {
     @State private var viewModel = LaunchViewModel()
+    @Environment(\.bayTight) private var tight
 
     var body: some View {
         ZStack {
-            switch viewModel.stage {
-            case .loading:
-                loading
-                    .transition(.opacity.combined(with: .scale(scale: 1.06)))
-            case .onboarding:
-                OnboardingView(onFinish: viewModel.finishOnboarding)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            case .main:
-                MainTabsView()
+            switch viewModel.lane {
+            case .page:
+                BayReader(glass: viewModel.glass)
+            case .preparing:
+                if !viewModel.holding {
+                    loading
+                        .transition(.opacity.combined(with: .scale(scale: 1.06)))
+                }
+            case .native:
+                native
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            }
+            if viewModel.holding {
+                loading
+                    .transition(.opacity)
             }
         }
         .background(Color.backdrop.ignoresSafeArea())
+        .animation(.spring(response: 0.7, dampingFraction: 0.86), value: viewModel.lane)
+        .animation(.spring(response: 0.7, dampingFraction: 0.86), value: viewModel.holding)
+        .animation(.easeInOut(duration: 0.6), value: viewModel.stage)
         .task {
             await viewModel.start()
+        }
+    }
+
+    @ViewBuilder
+    private var native: some View {
+        switch viewModel.stage {
+        case .loading, .onboarding:
+            OnboardingView(onFinish: viewModel.finishOnboarding)
+        case .main:
+            MainTabsView()
         }
     }
 
     private var loading: some View {
         VStack(spacing: 0) {
             wordmark
-                .padding(.top, 72)
+                .padding(.top, tight ? 36 : 72)
             progress
-                .padding(.top, 36)
+                .padding(.top, tight ? 20 : 36)
             Spacer(minLength: 24)
         }
         .padding(.horizontal, 24)
@@ -40,10 +59,10 @@ struct LaunchView: View {
         VStack(spacing: 14) {
             VStack(spacing: -6) {
                 Text("Floor")
-                    .font(FloorFont.display(52))
+                    .font(FloorFont.display(tight ? 40 : 52))
                     .foregroundStyle(Color.textPrimary)
                 Text("Saved")
-                    .font(FloorFont.display(52))
+                    .font(FloorFont.display(tight ? 40 : 52))
                     .foregroundStyle(LinearGradient(colors: [.goldLight, .gold], startPoint: .top, endPoint: .bottom))
                     .shadow(color: .gold.opacity(0.5), radius: 18)
             }
@@ -64,6 +83,14 @@ struct LaunchView: View {
     private var progress: some View {
         VStack(spacing: 14) {
             bulbs
+            Capsule()
+                .fill(Color.hairline.opacity(0.6))
+                .frame(width: 160, height: 4)
+                .overlay(alignment: .leading) {
+                    Capsule()
+                        .fill(Color.gold)
+                        .frame(width: 160 * viewModel.progress, height: 4)
+                }
             Text(viewModel.status)
                 .font(FloorFont.strong(13))
                 .tracking(1.2)
@@ -75,13 +102,13 @@ struct LaunchView: View {
     }
 
     private var bulbs: some View {
-        HStack(spacing: 18) {
+        HStack(spacing: tight ? 12 : 18) {
             ForEach(viewModel.bulbColors.indices, id: \.self) { index in
                 bulb(color: viewModel.bulbColors[index], isLit: index < viewModel.litBulbs)
             }
         }
         .padding(.vertical, 10)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, tight ? 12 : 20)
         .background {
             Capsule()
                 .fill(Color.surface.opacity(0.55))
